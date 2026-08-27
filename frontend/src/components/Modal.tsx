@@ -1,0 +1,58 @@
+import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
+
+interface ModalProps {
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+  children: ReactNode;
+  className?: string;
+}
+
+export function Modal({ isOpen, onOpenChange, children, className = "" }: ModalProps) {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const raf = requestAnimationFrame(() => setVisible(true));
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function handleEscape(e: KeyboardEvent) {
+      if (e.key === "Escape") onOpenChange(false);
+    }
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleEscape);
+      setVisible(false);
+    };
+  }, [isOpen, onOpenChange]);
+
+  if (!isOpen) return null;
+
+  return createPortal(
+    <div
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 transition-opacity duration-200 ease-out ${
+        visible ? "opacity-100" : "opacity-0"
+      }`}
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onOpenChange(false);
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        className={`w-full max-h-[85vh] overflow-y-auto rounded-2xl bg-white shadow-xl outline-none transition-[opacity,transform] duration-200 ease-out ${
+          visible ? "opacity-100 scale-100" : "opacity-0 scale-95"
+        } ${className}`}
+      >
+        {children}
+      </div>
+    </div>,
+    document.body,
+  );
+}
