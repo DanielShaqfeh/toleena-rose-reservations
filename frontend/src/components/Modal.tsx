@@ -36,21 +36,32 @@ export function Modal({ isOpen, onOpenChange, children, className = "" }: ModalP
 
   return createPortal(
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 transition-opacity duration-200 ease-out ${
+      className={`fixed inset-0 z-50 overflow-y-auto overflow-x-hidden bg-black/40 transition-opacity duration-200 ease-out ${
         visible ? "opacity-100" : "opacity-0"
       }`}
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onOpenChange(false);
-      }}
     >
+      {/* min-h-full (rather than the flex row itself being fixed-height)
+          means short content still centers vertically, but content taller
+          than the viewport pushes this wrapper taller and the outer overlay
+          scrolls to reveal all of it — no inner scrollbar, no clipped top.
+          The click-outside-to-close handler lives here (not the outer div)
+          since this is the element whose own background is the clickable
+          "outside the dialog" area once padding is added. */}
       <div
-        role="dialog"
-        aria-modal="true"
-        className={`w-full max-h-[85vh] overflow-y-auto rounded-2xl bg-white shadow-xl outline-none transition-[opacity,transform] duration-200 ease-out ${
-          visible ? "opacity-100 scale-100" : "opacity-0 scale-95"
-        } ${className}`}
+        className="min-h-full flex items-center justify-center p-4"
+        onMouseDown={(e) => {
+          if (e.target === e.currentTarget) onOpenChange(false);
+        }}
       >
-        {children}
+        <div
+          role="dialog"
+          aria-modal="true"
+          className={`w-full rounded-2xl bg-white shadow-xl outline-none transition-[opacity,transform] duration-200 ease-out ${
+            visible ? "opacity-100 scale-100" : "opacity-0 scale-95"
+          } ${className}`}
+        >
+          {children}
+        </div>
       </div>
     </div>,
     document.body,

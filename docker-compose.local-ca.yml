@@ -1,0 +1,6 @@
+services:
+  api:
+    environment:
+      NODE_EXTRA_CA_CERTS: /certs/extra-ca.pem
+    volumes:
+      - ./certs/extra-ca.pem:/certs/extra-ca.pem:ro

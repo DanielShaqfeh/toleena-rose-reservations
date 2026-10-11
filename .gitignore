@@ -4,12 +4,25 @@ node_modules/
 # Build output
 dist/
 build/
-target/
+coverage/
+*.tsbuildinfo
 
-# Environment files
+# Secrets and environment files (keep only the *.example templates)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.cer
+
+# Local antivirus root certificate (see docker-compose.local-ca.yml)
+certs/
+
+# Database dumps and backups
+*.sql.gz
+*.dump
+backups/
 
 # Logs
 *.log
@@ -20,9 +33,3 @@ npm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
-
-# Java / Spring Boot (backend, once scaffolded)
-*.class
-*.jar
-!.mvn/wrapper/maven-wrapper.jar
-HELP.md

@@ -1,0 +1,1 @@
+ALTER TABLE "reservations" ADD COLUMN "closed_automatically" boolean DEFAULT false NOT NULL;

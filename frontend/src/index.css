@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  /* Brand palette — Toleena Rose */
+  /* Brand palette */
   --color-brand-primary: #7a5c99;
   --color-brand-primary-hover: #6a4d87;
   --color-brand-plum: #4b2e5a;
@@ -23,7 +23,7 @@
   --color-status-noshow: #8a8390;
   --color-status-noshow-bg: #eeecf0;
 
-  --font-sans: "Inter", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans Arabic", "Inter", system-ui, sans-serif;
 }
 
 html,
@@ -40,10 +40,36 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-html[dir="rtl"] body {
-  font-family: "IBM Plex Sans Arabic", "Inter", system-ui, sans-serif;
-}
-
 * {
   box-sizing: border-box;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+@utility bg-brand-soft {
+  background-color: color-mix(in oklab, var(--color-brand-primary) 15%, transparent);
+}
+
+@utility border-brand-soft {
+  border-color: color-mix(in oklab, var(--color-brand-primary) 15%, transparent);
+}
+
+/* Lets an overflow-x-auto row scroll by touch/swipe on small screens without
+   showing the native scrollbar track — used for bars where the content
+   itself (e.g. tab labels) is the scroll affordance, like the settings page
+   tab switcher, rather than a data table where a visible scrollbar is a
+   useful hint that there's more to see. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

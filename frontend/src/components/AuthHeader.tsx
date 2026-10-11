@@ -1,11 +1,9 @@
 import logo from "../assets/logo.png";
-import { LanguageToggleButton } from "./LanguageToggleButton";
 
 export function AuthHeader() {
   return (
-    <div className="absolute top-4 inset-x-4 flex items-center justify-between">
+    <div className="absolute top-12 inset-x-26 flex items-center justify-center">
       <img src={logo} alt="Toleena Rose" className="h-[52px]" />
-      <LanguageToggleButton />
     </div>
   );
 }

@@ -1,6 +1,14 @@
 import { useContext } from "react";
 import { useDateFormatter } from "react-aria";
-import { CalendarCell, CalendarGrid, CalendarGridBody, CalendarGridHeader, CalendarHeaderCell, RangeCalendarStateContext } from "react-aria-components";
+import {
+  CalendarCell,
+  CalendarGrid,
+  CalendarGridBody,
+  CalendarGridHeader,
+  CalendarHeaderCell,
+  CalendarStateContext,
+  RangeCalendarStateContext,
+} from "react-aria-components";
 import type { DateDuration } from "@internationalized/date";
 
 interface MonthLabelProps {
@@ -8,7 +16,14 @@ interface MonthLabelProps {
 }
 
 export function MonthLabel({ offset }: MonthLabelProps) {
-  const state = useContext(RangeCalendarStateContext);
+  // A plain single-date Calendar only provides CalendarStateContext, while a
+  // RangeCalendar only provides RangeCalendarStateContext — check both so
+  // this label works inside either.
+  const calendarState = useContext(CalendarStateContext);
+  const rangeCalendarState = useContext(RangeCalendarStateContext);
+  const state = calendarState ?? rangeCalendarState;
+  // Locale-aware (picks up the current locale from the nearest I18nProvider),
+  // so this renders localized month/year text automatically.
   const formatter = useDateFormatter({ month: "long", year: "numeric" });
 
   if (!state) return null;
@@ -18,11 +33,15 @@ export function MonthLabel({ offset }: MonthLabelProps) {
 
 interface CalendarGridViewProps {
   offset?: DateDuration;
+  /** Use for a single-date Calendar (not a range) — the chosen day gets a
+   * solid, fully-rounded circle instead of the soft range-style tint, since
+   * a single Calendar never reports isSelectionStart/isSelectionEnd. */
+  singleSelection?: boolean;
 }
 
-export function CalendarGridView({ offset }: CalendarGridViewProps) {
+export function CalendarGridView({ offset, singleSelection = false }: CalendarGridViewProps) {
   return (
-    <CalendarGrid offset={offset} className="w-full border-separate border-spacing-y-0.5">
+    <CalendarGrid offset={offset} className="border-separate border-spacing-x-0 border-spacing-y-0.5">
       <CalendarGridHeader>
         {(day) => (
           <CalendarHeaderCell className="text-center text-[11px] text-brand-muted font-normal pb-1">
@@ -39,24 +58,27 @@ export function CalendarGridView({ offset }: CalendarGridViewProps) {
                 "relative h-8 w-9 flex items-center justify-center text-xs cursor-pointer outline-none transition-colors",
                 isOutsideMonth ? "text-brand-muted/40" : "text-brand-text",
                 isDisabled && "pointer-events-none opacity-40",
-                isSelectionStart && "rounded-s-full",
-                isSelectionEnd && "rounded-e-full",
-                isSelectionStart || isSelectionEnd
+                !singleSelection && isSelectionStart && "rounded-s-full",
+                !singleSelection && isSelectionEnd && "rounded-e-full",
+                singleSelection && isSelected && "rounded-full",
+                singleSelection && isSelected
                   ? "bg-brand-primary text-white font-medium"
-                  : isSelected
-                    ? "bg-brand-primary/10"
-                    : "hover:bg-brand-primary/10",
-                isToday && !isSelectionStart && !isSelectionEnd && "font-semibold",
+                  : isSelectionStart || isSelectionEnd
+                    ? "bg-brand-primary text-white font-medium"
+                    : isSelected
+                      ? "bg-brand-soft text-brand-primary font-semibold"
+                      : "hover:bg-brand-soft",
+                isToday && !isSelectionStart && !isSelectionEnd && !(singleSelection && isSelected) && "font-semibold",
                 isFocusVisible && "ring-2 ring-brand-primary ring-offset-1",
               ]
                 .filter(Boolean)
                 .join(" ")
             }
           >
-            {({ formattedDate, isToday, isSelectionStart, isSelectionEnd }) => (
+            {({ formattedDate, isToday, isSelected, isSelectionStart, isSelectionEnd }) => (
               <>
                 {formattedDate}
-                {isToday && !isSelectionStart && !isSelectionEnd && (
+                {isToday && !isSelectionStart && !isSelectionEnd && !(singleSelection && isSelected) && (
                   <span className="absolute bottom-0.5 h-1 w-1 rounded-full bg-brand-primary" />
                 )}
               </>

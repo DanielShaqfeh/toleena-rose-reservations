@@ -1,11 +1,16 @@
-import { useState, type SubmitEvent } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState, type SubmitEvent } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { AuthHeader } from "../components/AuthHeader";
-import { translations } from "../i18n/translations";
-import { useLang } from "../i18n/LangContext";
+import { FieldShell } from "../components/FieldShell";
+import { PasswordField } from "../components/PasswordField";
 import { isValidEmail, isValidPassword } from "../utils/validation";
-import { fieldWrapperClass, APP_BACKGROUND } from "../utils/styles";
-import { ArrowRightIcon } from "../components/icons";
+import { APP_BACKGROUND } from "../utils/styles";
+import { AuthSubmitButton } from "../components/AuthSubmitButton";
+import { Toast, type ToastData } from "../components/Toast";
+import { useAuth } from "../context/AuthContext";
+import { ApiError, describeError } from "../api/client";
+import { CheckIcon } from "../components/icons";
+import { useSingleFlight } from "../hooks/useSingleFlight";
 
 interface FormErrors {
   email?: string;
@@ -13,97 +18,117 @@ interface FormErrors {
 }
 
 export function LoginPage() {
-  const { lang } = useLang();
-  const t = translations[lang].login;
-  const tv = translations[lang].validation;
-  const dir = lang === "ar" ? "rtl" : "ltr";
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { status, login } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(true);
   const [errors, setErrors] = useState<FormErrors>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const lock = useSingleFlight();
+  const [toast, setToast] = useState<ToastData | null>(() => (location.state as { toast?: ToastData } | null)?.toast ?? null);
 
-  function handleSubmit(e: SubmitEvent) {
+  // Show a toast handed off from another page's redirect (e.g. after
+  // signing up), then clear it so refreshing/going back doesn't replay it.
+  useEffect(() => {
+    if ((location.state as { toast?: ToastData } | null)?.toast) navigate(location.pathname, { replace: true, state: {} });
+  }, [location.pathname, location.state, navigate]);
+
+  // An existing session (restored from the refresh cookie) skips the form.
+  useEffect(() => {
+    if (status === "authenticated" && !isSubmitting) navigate("/reservations", { replace: true });
+  }, [status, isSubmitting, navigate]);
+
+  async function handleSubmit(e: SubmitEvent) {
     e.preventDefault();
 
     const newErrors: FormErrors = {};
-    if (!email.trim()) newErrors.email = tv.required;
-    else if (!isValidEmail(email)) newErrors.email = tv.invalidEmail;
-    if (!password) newErrors.password = tv.required;
-    else if (!isValidPassword(password)) newErrors.password = tv.passwordRules;
+    if (!email.trim()) newErrors.email = "هذا الحقل مطلوب";
+    else if (!isValidEmail(email)) newErrors.email = "أدخل بريدًا إلكترونيًا صحيحًا";
+    if (!password) newErrors.password = "هذا الحقل مطلوب";
+    else if (!isValidPassword(password))
+      newErrors.password = "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل وتحتوي على حرف كبير وحرف صغير ورقم";
 
     setErrors(newErrors);
+    if (Object.keys(newErrors).length > 0) return;
+
+    if (!lock.acquire()) return;
+    setIsSubmitting(true);
+    try {
+      await login(email, password, rememberMe);
+      navigate("/reservations", {
+        state: { toast: { type: "success", title: "تم تسجيل الدخول بنجاح!", description: "مرحبًا بعودتك." } },
+      });
+    } catch (error) {
+      const badCredentials = error instanceof ApiError && error.status === 401;
+      setToast({
+        type: "error",
+        title: badCredentials ? "بيانات الدخول غير صحيحة" : "تعذر تسجيل الدخول",
+        description: badCredentials ? "البريد الإلكتروني أو كلمة المرور غير صحيحة." : describeError(error),
+      });
+    } finally {
+      lock.release();
+      setIsSubmitting(false);
+    }
   }
 
   return (
-    <div
-      dir={dir}
-      className={`min-h-screen flex items-center justify-center ${APP_BACKGROUND} px-4`}
-    >
+    <div className={`min-h-screen flex items-center justify-center ${APP_BACKGROUND} px-4`}>
+      <Toast toast={toast} onClose={() => setToast(null)} />
       <AuthHeader />
 
       <div className="w-full max-w-[260px]">
-        <h1 className="text-2xl font-semibold text-brand-text text-center mb-6">{t.title}</h1>
+        <h1 className="text-2xl font-semibold text-brand-text text-center mb-6">تسجيل الدخول</h1>
 
         <form className="space-y-3" onSubmit={handleSubmit}>
           <div>
-            <div className={fieldWrapperClass(!!errors.email)}>
-              <label
-                htmlFor="email"
-                className="block text-[10px] font-semibold uppercase tracking-widest text-black"
-              >
-                {t.email}
+            <FieldShell className={`rounded-md px-3.5 py-1.5 ${isSubmitting ? "opacity-60" : ""}`} hasError={!!errors.email}>
+              <label htmlFor="email" className="block text-[10px] font-semibold uppercase tracking-widest text-black">
+                البريد الإلكتروني
               </label>
               <input
                 id="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-transparent text-sm text-brand-text border-none outline-none p-0 mt-0.5"
-                autoFocus
+                disabled={isSubmitting}
+                className="w-full bg-transparent text-sm text-brand-text border-none outline-none p-0 mt-0.5 disabled:cursor-not-allowed"
               />
-            </div>
+            </FieldShell>
             {errors.email && <p className="text-[10px] text-status-cancelled mt-1">{errors.email}</p>}
           </div>
-          <div>
-            <div className={fieldWrapperClass(!!errors.password)}>
-              <label
-                htmlFor="password"
-                className="block text-[10px] font-semibold uppercase tracking-widest text-black"
-              >
-                {t.password}
-              </label>
-              <input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-transparent text-sm text-brand-text border-none outline-none p-0 mt-0.5"
-              />
-            </div>
-            {errors.password && <p className="text-[10px] text-status-cancelled mt-1">{errors.password}</p>}
-          </div>
+          <PasswordField
+            id="password"
+            label="كلمة المرور"
+            value={password}
+            onChange={setPassword}
+            error={errors.password}
+            disabled={isSubmitting}
+          />
+
           <button
-            type="submit"
-            className="group w-full flex items-center justify-center gap-2 bg-brand-primary text-white font-medium rounded-lg py-2.5 text-sm !mt-5"
+            type="button"
+            onClick={() => setRememberMe((v) => !v)}
+            disabled={isSubmitting}
+            className="flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <ArrowRightIcon
-              className="w-0 opacity-0 -translate-x-2 rtl:translate-x-2 group-hover:w-3.5 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 shrink-0 rtl:rotate-180"
-              width={14}
-              height={14}
-            />
-            {t.signIn}
+            <span
+              className={`flex items-center justify-center w-4 h-4 rounded shrink-0 border transition-colors ${
+                rememberMe ? "bg-brand-primary border-brand-primary" : "bg-white border-brand-muted/40"
+              }`}
+            >
+              {rememberMe && <CheckIcon width={11} height={11} className="text-white" />}
+            </span>
+            <span className="text-xs text-brand-text">تذكرني</span>
           </button>
+
+          <AuthSubmitButton label="تسجيل الدخول" loadingLabel="جارٍ تسجيل الدخول…" isLoading={isSubmitting} />
         </form>
 
         <Link to="/forgot-password" className="block text-xs text-brand-primary hover:underline text-center mt-5">
-          {t.forgotPassword}
+          نسيت كلمة المرور؟
         </Link>
-
-        <p className="text-xs text-center mt-2 space-x-1 rtl:space-x-reverse">
-          <span className="text-brand-muted">{t.noAccountPrefix}</span>{" "}
-          <Link to="/signup" className="text-brand-primary hover:underline">
-            {t.noAccountLink}
-          </Link>
-        </p>
       </div>
     </div>
   );

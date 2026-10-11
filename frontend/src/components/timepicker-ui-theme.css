@@ -1,0 +1,107 @@
+/* Re-themes timepicker-ui's popup to match Toleena Rose's own brand palette
+   and typography instead of its default Material purple — every color below
+   is a CSS custom property the library itself reads (see its main.css), so
+   overriding :root here (imported right after "timepicker-ui/main.css" in
+   TimePickerUiField.tsx, so it wins the cascade) re-skins the whole widget
+   without touching the library's markup or JS. */
+:root {
+  --tp-primary: #7a5c99;
+  --tp-on-primary: #ffffff;
+  --tp-primary-container: #efe7f5;
+  --tp-on-primary-container: #4b2e5a;
+  --tp-primary-rgb: 122, 92, 153;
+  --tp-outline: #7a5c99;
+  --tp-outline-variant: #e6dfee;
+
+  --tp-bg: #ffffff;
+  --tp-surface: #f8f5fb;
+  --tp-surface-hover: #efe7f5;
+  --tp-input-bg: #f8f5fb;
+  --tp-surface-container: #f8f5fb;
+
+  --tp-text: #2e2a33;
+  --tp-text-secondary: #8a8390;
+  --tp-text-type-time: #8a8390;
+  --tp-text-icon: #8a8390;
+  --tp-on-surface: #2e2a33;
+  --tp-on-surface-variant: #8a8390;
+
+  --tp-am-pm-active: #efe7f5;
+  --tp-am-pm-text-selected: #4b2e5a;
+  --tp-am-pm-text-unselected: #8a8390;
+  --tp-tertiary-container: #efe7f5;
+  --tp-on-tertiary-container: #4b2e5a;
+
+  --tp-border: rgba(138, 131, 144, 0.35);
+  --tp-error: #c6474a;
+  --tp-border-radius: 20px;
+  --tp-shadow: 0 12px 32px rgba(75, 46, 90, 0.18);
+  --tp-popover-shadow: 0 12px 32px rgba(75, 46, 90, 0.18);
+
+  /* Wider modal/popover overall, and a wider AM/PM column specifically —
+     the Arabic labels ("صباحاً"/"مساءاً") are longer than "AM"/"PM" and
+     were clipping against the default 54px column. */
+  --tp-size-wrapper: 380px;
+  --tp-size-wrapper-expanded: 620px;
+  --tp-popover-min-width: 300px;
+  --tp-popover-max-width: 380px;
+  --tp-size-am-pm-width: 76px;
+}
+
+.tp-ui-modal,
+.tp-ui-wrapper {
+  font-family: "IBM Plex Sans Arabic", "Inter", system-ui, sans-serif;
+}
+
+/* The library's internal layout (header/footer flex rows, button margins)
+   is written with physical left/right CSS assuming an LTR page. This app's
+   <html dir="rtl"> was inherited into the picker's modal (it's appended to
+   document.body) and reversed those flex rows without flipping the
+   physical margins to match — the result was the hour field hugging one
+   edge while the AM/PM column's gap ended up on the outside instead of
+   between the two. Forcing the picker's own root back to LTR restores the
+   symmetric layout the library was built for, regardless of the page's
+   own direction; the Arabic AM/PM label text still renders fine since its
+   alignment is set independently below. */
+.tp-ui-modal {
+  direction: ltr;
+}
+
+/* Reorders the header row so the clock (hour:minute) sits on the right and
+   the AM/PM column sits on the left — matching how the rest of the app
+   already displays a time (see localizeTime in timeFormat.tsx, which forces
+   the clock digits rightmost and the ص/م marker leftmost even though the
+   page is RTL). The modal itself stays forced-LTR (see .tp-ui-modal above)
+   so the library's own physical-property CSS still behaves correctly;
+   `order` just changes which child renders first without touching
+   direction, so the margin math stays consistent. */
+.tp-ui-wrapper-type-time {
+  order: -1;
+  margin-inline-start: 0;
+  margin-right: 22px;
+}
+
+/* The Arabic labels no longer fit the library's default single-line/ellipsis
+   sizing at the default font-size — shrink slightly and allow wrapping. */
+.tp-ui-am,
+.tp-ui-pm {
+  font-size: 13px;
+  white-space: normal;
+  line-height: 1.15;
+  text-align: center;
+  padding: 0 4px;
+}
+
+/* "اختر الوقت" — the modal's top title bar. It's a plain block element, so
+   under the forced-LTR container (see .tp-ui-modal above) it defaults to
+   left-aligned; move it to the top-right instead. */
+.tp-ui-select-time {
+  text-align: right;
+}
+
+/* Swaps موافق (confirm) and إلغاء (cancel) so موافق renders first (left)
+   and إلغاء second (right) — `order` changes visual position within the
+   footer's flex row without touching DOM/tab order. */
+.tp-ui-ok-btn {
+  order: -1;
+}

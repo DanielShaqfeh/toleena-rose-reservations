@@ -24,8 +24,16 @@ export function useMenuAlignment(
     const triggerRect = trigger.getBoundingClientRect();
     const menuWidth = menu.offsetWidth;
 
+    // The fixed sidebar sits on top (z-40) of the page content rather than
+    // reserving layout space the menu's positioning is aware of, so a menu
+    // clamped only to window.innerWidth can land underneath it. Clamp to
+    // whichever is smaller: the viewport edge, or the sidebar's own left
+    // edge (already off-screen on mobile, where it's translated out).
+    const sidebar = document.querySelector("aside");
+    const rightBoundary = sidebar ? Math.min(window.innerWidth, sidebar.getBoundingClientRect().left) : window.innerWidth;
+
     const centered = triggerRect.left + triggerRect.width / 2 - menuWidth / 2;
-    const maxLeft = Math.max(window.innerWidth - menuWidth - margin, margin);
+    const maxLeft = Math.max(rightBoundary - menuWidth - margin, margin);
     const clamped = Math.min(Math.max(centered, margin), maxLeft);
 
     setLeft(clamped - triggerRect.left);

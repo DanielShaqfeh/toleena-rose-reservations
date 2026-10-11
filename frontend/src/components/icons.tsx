@@ -20,6 +20,22 @@ export function CalendarIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function ArrowLongRightIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...iconDefaults} {...props}>
+      <path d="M4 12H20M20 12L14 6M20 12L14 18" />
+    </svg>
+  );
+}
+
+export function ArrowLongLeftIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...iconDefaults} {...props}>
+      <path d="M20 12H4M4 12L10 18M4 12L10 6" />
+    </svg>
+  );
+}
+
 export function SettingsIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg {...iconDefaults} {...props}>
@@ -104,6 +120,14 @@ export function TicketIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function CheckIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...iconDefaults} {...props}>
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+  );
+}
+
 export function XIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg {...iconDefaults} {...props}>
@@ -123,9 +147,9 @@ export function PrinterIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-export function PhoneIcon(props: SVGProps<SVGSVGElement>) {
+export function PhoneIcon({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (
-    <svg {...iconDefaults} {...props}>
+    <svg {...iconDefaults} {...props} className={`rtl:-scale-x-100 ${className ?? ""}`}>
       <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z" />
     </svg>
   );
@@ -173,11 +197,21 @@ export function ClockIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-export function TagIcon(props: SVGProps<SVGSVGElement>) {
+export function TagIcon({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (
-    <svg {...iconDefaults} {...props}>
+    <svg {...iconDefaults} {...props} className={`rtl:-scale-x-100 ${className ?? ""}`}>
       <path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.42 0l8.58-8.58a1 1 0 0 0 0-1.42Z" />
       <circle cx="6.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+export function BoxIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...iconDefaults} {...props}>
+      <path d="M21 8 12 3 3 8v8l9 5 9-5Z" />
+      <path d="M3 8l9 5 9-5" />
+      <line x1="12" y1="13" x2="12" y2="21" />
     </svg>
   );
 }
@@ -210,6 +244,25 @@ export function WalletIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function EyeIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...iconDefaults} {...props}>
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+export function EyeOffIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...iconDefaults} {...props}>
+      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a13.16 13.16 0 0 1-3.05 4.06M6.53 6.53C3.85 8.24 2 12 2 12s4 8 11 8a9.14 9.14 0 0 0 5.47-1.53" />
+      <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+      <line x1="2" y1="2" x2="22" y2="22" />
+    </svg>
+  );
+}
+
 export function NoteIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg {...iconDefaults} {...props}>
@@ -230,6 +283,82 @@ export function EditIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function UserIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...iconDefaults} {...props}>
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
+    </svg>
+  );
+}
+
+export function MapPinIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...iconDefaults} {...props}>
+      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+      <circle cx="12" cy="10" r="3" />
+    </svg>
+  );
+}
+
+export function MoonIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...iconDefaults} {...props}>
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+    </svg>
+  );
+}
+
+export function SunIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...iconDefaults} {...props}>
+      <circle cx="12" cy="12" r="4" />
+      <line x1="12" y1="2" x2="12" y2="4" />
+      <line x1="12" y1="20" x2="12" y2="22" />
+      <line x1="4.93" y1="4.93" x2="6.34" y2="6.34" />
+      <line x1="17.66" y1="17.66" x2="19.07" y2="19.07" />
+      <line x1="2" y1="12" x2="4" y2="12" />
+      <line x1="20" y1="12" x2="22" y2="12" />
+      <line x1="4.93" y1="19.07" x2="6.34" y2="17.66" />
+      <line x1="17.66" y1="6.34" x2="19.07" y2="4.93" />
+    </svg>
+  );
+}
+
+export function SparklesIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...iconDefaults} {...props}>
+      <path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8" />
+    </svg>
+  );
+}
+
+export function StarIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...iconDefaults} {...props}>
+      <path d="M12 2.5l2.9 6.3 6.9.7-5.2 4.7 1.5 6.8-6.1-3.6-6.1 3.6 1.5-6.8-5.2-4.7 6.9-.7z" />
+    </svg>
+  );
+}
+
+export function SleepingBedIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...iconDefaults} {...props}>
+      <path d="M3 19v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6" />
+      <path d="M3 19v2M21 19v2M3 14h18" />
+      <path d="M6 11V8.5A1.5 1.5 0 0 1 7.5 7h2A1.5 1.5 0 0 1 11 8.5V11" />
+    </svg>
+  );
+}
+
+export function ShieldIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...iconDefaults} {...props}>
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+    </svg>
+  );
+}
+
 export function TrashIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg {...iconDefaults} {...props}>
@@ -237,6 +366,63 @@ export function TrashIcon(props: SVGProps<SVGSVGElement>) {
       <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
       <line x1="10" y1="11" x2="10" y2="17" />
       <line x1="14" y1="11" x2="14" y2="17" />
+    </svg>
+  );
+}
+
+export function BarChartIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...iconDefaults} {...props}>
+      <line x1="3" y1="21" x2="21" y2="21" />
+      <rect x="4.5" y="14" width="3.5" height="7" rx="1" />
+      <rect x="10.25" y="8" width="3.5" height="13" rx="1" />
+      <rect x="16" y="3" width="3.5" height="18" rx="1" />
+    </svg>
+  );
+}
+
+export function TrendingUpIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...iconDefaults} {...props}>
+      <polyline points="3 17 9 11 13 15 21 7" />
+      <polyline points="15 7 21 7 21 13" />
+    </svg>
+  );
+}
+
+export function PercentIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...iconDefaults} {...props}>
+      <line x1="19" y1="5" x2="5" y2="19" />
+      <circle cx="6.5" cy="6.5" r="2.5" />
+      <circle cx="17.5" cy="17.5" r="2.5" />
+    </svg>
+  );
+}
+
+export function PieChartIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...iconDefaults} {...props}>
+      <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+      <path d="M22 12A10 10 0 0 0 12 2v10z" />
+    </svg>
+  );
+}
+
+export function RestoreIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...iconDefaults} {...props}>
+      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+      <path d="M3 3v5h5" />
+    </svg>
+  );
+}
+
+export function MailIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <rect x="3" y="5" width="18" height="14" rx="2.5" />
+      <path d="m3.5 7.5 8.5 6 8.5-6" />
     </svg>
   );
 }
