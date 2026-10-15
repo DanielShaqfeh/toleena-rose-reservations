@@ -44,7 +44,7 @@ services:
       api:
         condition: service_healthy
     ports:
-      - "${WEB_PORT:-8081}:8080"
+      - "127.0.0.1:${WEB_PORT:-8081}:8080"
 
 volumes:
   pgdata:
