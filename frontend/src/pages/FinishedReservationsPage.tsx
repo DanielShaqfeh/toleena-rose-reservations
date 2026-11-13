@@ -4,16 +4,21 @@ import type { RangeValue } from "@react-types/shared";
 import { AppLayout } from "../components/AppLayout";
 import { FINISHED_STATUS_OPTIONS, ReservationFilters } from "../components/ReservationFilters";
 import { ReservationsCards } from "../components/ReservationsCards";
+import { ConfirmDeleteModal } from "../components/ConfirmDeleteModal";
 import { Toast, type ToastData } from "../components/Toast";
 import { useReservations } from "../context/ReservationsContext";
+import { useCurrentUser } from "../context/AuthContext";
+import { permissionsFor } from "../utils/permissions";
 import { describeError } from "../api/client";
 import { useReservationList, type ReservationFilterValues } from "../hooks/useReservationList";
 import type { Reservation } from "../types/reservation";
 import { useSingleFlight } from "../hooks/useSingleFlight";
 
 export function FinishedReservationsPage() {
-  const { restoreReservation } = useReservations();
+  const { restoreReservation, deleteReservation } = useReservations();
+  const { manageReservations } = permissionsFor(useCurrentUser().role);
   const lock = useSingleFlight();
+  const [pendingDelete, setPendingDelete] = useState<Reservation | null>(null);
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -37,6 +42,19 @@ export function FinishedReservationsPage() {
     } finally {
       lock.release();
     }
+  }
+
+  async function handleConfirmDelete(reservation: Reservation) {
+    if (!lock.acquire()) return;
+    try {
+      await deleteReservation(reservation.id);
+      setToast({ type: "success", title: "تم حذف الحجز", description: `تم حذف الحجز ${reservation.id}.` });
+    } catch (error) {
+      setToast({ type: "error", title: "تعذر حذف الحجز", description: describeError(error) });
+    } finally {
+      lock.release();
+    }
+    setPendingDelete(null);
   }
 
   const filters = useMemo<ReservationFilterValues>(
@@ -86,9 +104,16 @@ export function FinishedReservationsPage() {
             isLoadingMore={list.loadingMore}
             onLoadMore={() => void list.loadMore()}
             onRestore={(reservation) => void handleRestore(reservation)}
+            onDelete={manageReservations ? setPendingDelete : undefined}
           />
         </div>
       </div>
+
+      <ConfirmDeleteModal
+        reservation={pendingDelete}
+        onConfirm={(reservation) => void handleConfirmDelete(reservation)}
+        onCancel={() => setPendingDelete(null)}
+      />
     </AppLayout>
   );
 }
